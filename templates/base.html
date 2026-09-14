@@ -6,6 +6,11 @@
   <meta name="description" content="Iterate.log — 日々の学びを積み重ねるポートフォリオサイト" />
   <title>{% block title %}Iterate.log{% endblock %}</title>
 
+  <!-- Site icon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -211,6 +216,19 @@
       text-decoration: none;
     }
 
+    /* ナビ項目が増えても、ロゴ・リンク・テーマ切替が詰まって重ならないようにする */
+    .site-nav__inner {
+      gap: 12px;
+    }
+
+    .site-nav__links a {
+      white-space: nowrap;
+    }
+
+    .theme-toggle {
+      flex-shrink: 0;
+    }
+
     /* ── Responsive ────────────────────────────────────────── */
     @media (max-width: 640px) {
       .site-nav__inner {
@@ -222,7 +240,30 @@
       }
 
       .site-nav__links {
-        gap: 16px;
+        gap: 14px;
+      }
+
+      .site-nav__links a {
+        font-size: 0.82rem;
+      }
+    }
+
+    /* スマホ幅（iPhone等）では、4項目＋ロゴ＋テーマ切替を1行に収める */
+    @media (max-width: 420px) {
+      .site-nav__inner {
+        gap: 10px;
+      }
+
+      .site-nav__logo {
+        font-size: 0.9rem;
+      }
+
+      .site-nav__links {
+        gap: 10px;
+      }
+
+      .site-nav__links a {
+        font-size: 0.75rem;
       }
     }
 

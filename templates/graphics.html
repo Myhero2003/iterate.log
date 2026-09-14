@@ -40,6 +40,10 @@
     color: inherit;
   }
 
+  .graphic-card:focus-visible {
+    outline: none;
+  }
+
   .graphic-card__frame {
     position: relative;
     overflow: hidden;
@@ -50,7 +54,8 @@
     transition: border-color var(--transition), box-shadow var(--transition);
   }
 
-  .graphic-card:hover .graphic-card__frame {
+  .graphic-card:hover .graphic-card__frame,
+  .graphic-card:focus-visible .graphic-card__frame {
     border-color: var(--color-accent);
     box-shadow: var(--shadow-md);
   }
@@ -60,11 +65,12 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform var(--transition);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .graphic-card:hover .graphic-card__image {
-    transform: scale(1.03);
+  .graphic-card:hover .graphic-card__image,
+  .graphic-card:focus-visible .graphic-card__image {
+    transform: scale(1.04);
   }
 
   /* 画像未設定のときのプレースホルダ */
@@ -79,28 +85,94 @@
     color: var(--color-text-soft);
   }
 
-  .graphic-card__title {
-    margin-top: 12px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.5;
-    color: var(--color-text);
-    transition: color var(--transition);
+  /* ── Curtain（ホバーで上から降りてくる暗幕） ─────────── */
+  .graphic-card__curtain {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 18px 20px;
+    background: rgba(8, 10, 14, 0.8);
+    transform: translateY(-101%);
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
-  .graphic-card:hover .graphic-card__title {
-    color: var(--color-accent);
+  .graphic-card:hover .graphic-card__curtain,
+  .graphic-card:focus-visible .graphic-card__curtain {
+    transform: translateY(0);
+  }
+
+  /* 幕が降りきる少し手前で、文字を下からふわっと出す */
+  .graphic-card__title,
+  .graphic-card__meta {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .graphic-card:hover .graphic-card__title,
+  .graphic-card:hover .graphic-card__meta,
+  .graphic-card:focus-visible .graphic-card__title,
+  .graphic-card:focus-visible .graphic-card__meta {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.22s;
+  }
+
+  .graphic-card__title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #FFFFFF;
   }
 
   .graphic-card__meta {
-    margin-top: 6px;
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
     font-family: var(--font-mono);
     font-size: 0.7rem;
-    color: var(--color-text-soft);
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .graphic-card__meta::after {
+    content: "VIEW →";
+    margin-left: auto;
+    color: var(--color-accent);
+    letter-spacing: 0.08em;
+  }
+
+  /* ホバーできない端末（スマホ等）では、タイトルを下部に常時表示する */
+  @media (hover: none) {
+    .graphic-card__curtain {
+      top: auto;
+      padding-top: 36px;
+      background: linear-gradient(to top, rgba(8, 10, 14, 0.88), rgba(8, 10, 14, 0));
+      transform: none;
+    }
+
+    .graphic-card__title,
+    .graphic-card__meta {
+      opacity: 1;
+      transform: none;
+    }
+
+    .graphic-card__meta::after {
+      content: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .graphic-card__image,
+    .graphic-card__curtain,
+    .graphic-card__title,
+    .graphic-card__meta {
+      transition: none;
+    }
   }
 
   /* ── Empty state ─────────────────────────────────────── */
@@ -164,15 +236,18 @@
     <a href="/graphics/{{ design.id }}" class="graphic-card" id="graphic-{{ loop.index }}">
       <div class="graphic-card__frame">
         {% if design.thumbnail %}
-        <img class="graphic-card__image" src="/static/img/{{ design.thumbnail }}" alt="{{ design.title }}" loading="lazy" />
+        <img class="graphic-card__image" src="/static/img/{{ design.thumbnail }}" alt="" loading="lazy" />
         {% else %}
         <span class="graphic-card__placeholder">NO IMAGE</span>
         {% endif %}
-      </div>
-      <h2 class="graphic-card__title">{{ design.title }}</h2>
-      <div class="graphic-card__meta">
-        {% if design.role %}<span>{{ design.role }}</span>{% endif %}
-        {% if design.date %}<time datetime="{{ design.date }}">{{ design.date }}</time>{% endif %}
+
+        <div class="graphic-card__curtain">
+          <h2 class="graphic-card__title">{{ design.title }}</h2>
+          <div class="graphic-card__meta">
+            {% if design.role %}<span>{{ design.role }}</span>{% endif %}
+            {% if design.date %}<time datetime="{{ design.date }}">{{ design.date }}</time>{% endif %}
+          </div>
+        </div>
       </div>
     </a>
     {% endfor %}

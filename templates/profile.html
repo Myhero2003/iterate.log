@@ -559,54 +559,75 @@
     margin: 16px 0 12px;
     padding: 0;
     display: grid;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* 最新の1本だけ横幅いっぱいに大きく見せる */
+  .note-item:first-child {
+    grid-column: 1 / -1;
   }
 
   .note-item__link {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 14px;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-bg-card);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--transition), background var(--transition);
+    transition: border-color var(--transition), box-shadow var(--transition);
   }
 
   .note-item__link:hover {
     border-color: var(--color-accent);
-    background: var(--color-bg-soft);
+    box-shadow: var(--shadow-md);
   }
 
-  .note-item__thumb {
-    flex-shrink: 0;
-    width: 96px;
-    height: 54px;
-    object-fit: cover;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border-light);
-    /* .profile-content img の中央寄せ・hover演出を打ち消す */
-    margin: 0;
+  /* .profile-content img（中央寄せ・枠線・hover で浮く）より強く効かせるため、親クラス付きで指定 */
+  .profile-content .note-item__thumb {
     display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 419;
+    object-fit: cover;
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid var(--color-border-light);
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
   }
 
-  .note-item__link:hover .note-item__thumb {
+  .profile-content .note-item__link:hover .note-item__thumb {
     box-shadow: none;
     transform: none;
   }
 
   .note-item__body {
+    display: block;
     min-width: 0;
+    padding: 12px 14px 14px;
   }
 
   .note-item__title {
     display: block;
     font-size: 0.88rem;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--color-text);
+  }
+
+  .note-item:first-child .note-item__title {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 560px) {
+    .note-list {
+      grid-template-columns: 1fr;
+    }
   }
 
   .note-item__link:hover .note-item__title {

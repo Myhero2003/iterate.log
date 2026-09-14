@@ -5,7 +5,10 @@
   <li class="note-item">
     <a class="note-item__link" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
       {% if article.thumbnail %}
-      <img class="note-item__thumb" src="{{ article.thumbnail }}" alt="" loading="lazy" />
+      {# 最新の1本は横幅いっぱいに表示するので、noteの画像サーバーから大きいサイズを取得する #}
+      <img class="note-item__thumb"
+           src="{{ article.thumbnail.replace('width=800', 'width=1280') if loop.first else article.thumbnail }}"
+           alt="" loading="lazy" />
       {% endif %}
       <span class="note-item__body">
         <span class="note-item__title">{{ article.title }}</span>
