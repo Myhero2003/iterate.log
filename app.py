@@ -479,20 +479,51 @@ def collect_works() -> list[dict]:
         svg_file = meta.get("thumbnail_svg")
         svg_content = read_svg_content(svg_file) if svg_file else ""
 
+        period = str(meta.get("period", ""))
+
         entry = {
             "id": file_name,
             "title": meta.get("title") or file_name.replace("-", " ").title(),
-            "period": meta.get("period", ""),
+            "period": period,
             "tags": meta.get("tags", []),
             "summary": meta.get("summary", ""),
             "thumbnail_emoji": meta.get("thumbnail_emoji", "📁"),
             "thumbnail_svg_content": svg_content,
             "order": meta.get("order", 999),
+            # トップページのカードに使う画像（static/img/ からの相対パス）
+            "cover": meta.get("cover", ""),
+            "featured": bool(meta.get("featured", False)),
+            # 並べ替え用。period の先頭「YYYY年M月」を 'YYYY-MM' にする
+            "start": period_start_key(period),
+            # 「— 現在」で終わるものは進行中とみなす
+            "ongoing": "現在" in period,
         }
         entries.append(entry)
 
     entries.sort(key=lambda e: e["order"])
     return entries
+
+
+def period_start_key(period: str) -> str:
+    """Extract a sortable 'YYYY-MM' from a period string like '2026年8月 — 現在'."""
+    match = re.search(r"(\d{4})\s*年\s*(\d{1,2})\s*月", period)
+    if not match:
+        return ""
+
+    return f"{match.group(1)}-{int(match.group(2)):02d}"
+
+
+def collect_work_tags(projects: list[dict]) -> list[dict]:
+    """Tag list for the Works filter, most used first (ties: 日本語の並び)."""
+    counts: dict[str, int] = {}
+    for project in projects:
+        for tag in project.get("tags", []):
+            counts[str(tag)] = counts.get(str(tag), 0) + 1
+
+    return [
+        {"name": name, "count": count}
+        for name, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    ]
 
 
 def collect_designs() -> list[dict]:
@@ -534,12 +565,48 @@ def collect_designs() -> list[dict]:
 
 # ── Routes ───────────────────────────────────────────────────────────
 
+HOME_WORKS_LIMIT = 3
+HOME_DESIGNS_LIMIT = 3
+HOME_LOG_LIMIT = 3
+
+
+def featured_works(projects: list[dict]) -> list[dict]:
+    """Works to show on the landing page: featured: true のもの、無ければ新しい順。"""
+    picked = [p for p in projects if p.get("featured")]
+    if not picked:
+        picked = sorted(projects, key=lambda p: (p["start"], p["order"]), reverse=True)
+
+    return picked[:HOME_WORKS_LIMIT]
+
+
 @app.route("/")
 def index():
-    """Landing page — shows all reflections as a clean news-style list."""
+    """Landing page — 自己紹介と、作品・グラフィック・記録への入口。"""
     entries = collect_reflections()
-    chart = build_growth_chart(entries)
-    return render_template("index.html", entries=entries, chart=chart)
+    projects = collect_works()
+
+    meta, _body = parse_frontmatter((CONTENT_DIR / "profile.md").read_text(encoding="utf-8"))
+
+    return render_template(
+        "index.html",
+        headline=meta.get("headline", ""),
+        tagline=meta.get("tagline", ""),
+        intro=[line for line in str(meta.get("intro", "")).splitlines() if line.strip()],
+        social_links=extract_social_links((CONTENT_DIR / "profile.md").read_text(encoding="utf-8")),
+        works=featured_works(projects),
+        works_total=len(projects),
+        designs=collect_designs()[:HOME_DESIGNS_LIMIT],
+        entries=entries[:HOME_LOG_LIMIT],
+        entries_total=len(entries),
+        chart=build_growth_chart(entries),
+    )
+
+
+@app.route("/log")
+def log_index():
+    """Reflection list — 月次・日次の振り返り一覧。"""
+    entries = collect_reflections()
+    return render_template("log.html", entries=entries)
 
 
 @app.route("/log/<entry_type>/<filename>")
@@ -632,7 +699,11 @@ def profile():
 def works_index():
     """Works page — shows all projects as cards."""
     projects = collect_works()
-    return render_template("works.html", projects=projects)
+    return render_template(
+        "works.html",
+        projects=projects,
+        tags=collect_work_tags(projects),
+    )
 
 
 @app.route("/works/<work_id>")

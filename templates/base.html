@@ -343,9 +343,10 @@
     <div class="site-nav__inner">
       <a href="/" class="site-nav__logo">Iterate<span>.log</span></a>
       <ul class="site-nav__links">
-        <li><a href="/">Home</a></li>
+        {# ロゴが「/」へのリンクなので、Home は置かない（スマホ幅で5項目は入らない） #}
         <li><a href="/works">Works</a></li>
         <li><a href="/graphics">Graphics</a></li>
+        <li><a href="/log">Log</a></li>
         <li><a href="/profile">Profile</a></li>
       </ul>
       <button class="theme-toggle" id="theme-toggle" title="デザインを切り替え" aria-label="デザインを切り替え">

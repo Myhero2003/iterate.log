@@ -10,6 +10,7 @@ tags:
 summary: "OBS のブラウザソースだけで動く、格闘ゲーム配信用のスコアボードツール。自作の透過PNGの上に、プレイヤー名・スコア・ラウンド情報を好きな位置と見た目で載せられる。"
 thumbnail_svg: "video.svg"
 order: 7
+cover: "scoreboard-hero.jpg"
 ---
 
 <figure>

@@ -10,6 +10,8 @@ tags:
 summary: "自宅で作ったドリンク・フード・スイーツを、カフェのメニュー表として記録・公開できるWebアプリ。Next.js（App Router）+ Supabase で構築し、Vercel にデプロイ。"
 thumbnail_svg: "coffee.svg"
 order: 5
+cover: "ma-carte-landing.jpg"
+featured: true
 ---
 
 ## 概要

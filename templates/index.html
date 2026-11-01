@@ -1,48 +1,110 @@
 {% extends "base.html" %}
 
-{% block title %}Iterate.log — Home{% endblock %}
+{% block title %}Iterate.log — mahiro{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Iterate.log — 日々の学びと成長を記録するポートフォリオサイト。" />
+<meta name="description" content="{{ tagline }}" />
 <style>
-  /* ── Hero Section ─────────────────────────────────────── */
-  .hero {
-    text-align: center;
-    padding: 56px 0 40px;
+  /* ── Hero ────────────────────────────────────────────── */
+  .home-hero {
+    padding: 56px 0 44px;
   }
 
-  .hero__title {
+  .home-hero__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--color-text-soft);
+    margin-bottom: 14px;
+  }
+
+  .home-hero__headline {
     font-family: var(--font-heading);
-    font-size: 2.75rem;
+    font-size: 2.6rem;
     font-weight: 800;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
     color: var(--color-text);
-    line-height: 1.15;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
 
-  .hero__title span {
+  .home-hero__headline .accent {
     color: var(--color-accent);
   }
 
-  .hero__subtitle {
+  .home-hero__tagline {
     font-size: 1rem;
-    color: var(--color-text-soft);
-    font-weight: 400;
     line-height: 1.8;
+    color: var(--color-text-soft);
+    margin-bottom: 24px;
   }
 
-  /* ── Section Header ──────────────────────────────────── */
-  .section-header {
+  .home-hero__social {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .home-social-btn {
+    display: inline-flex;
     align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    color: var(--color-text-soft);
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .home-social-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  .home-social-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* ── Intro ───────────────────────────────────────────── */
+  .home-intro {
+    padding: 28px;
+    margin-bottom: 56px;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .home-intro p {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    line-height: 1.95;
+    color: var(--color-text);
+  }
+
+  .home-intro p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ── Section header ──────────────────────────────────── */
+  .home-section {
+    margin-bottom: 56px;
+  }
+
+  .home-section__head {
+    display: flex;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 12px;
     margin-bottom: 20px;
-    padding-bottom: 14px;
+    padding-bottom: 12px;
     border-bottom: 2px solid var(--color-border-light);
   }
 
-  .section-header__title {
+  .home-section__title {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 600;
@@ -51,20 +113,175 @@
     color: var(--color-text-soft);
   }
 
-  .section-header__count {
+  .home-section__more {
     font-size: 0.75rem;
-    color: var(--color-text-soft);
-    font-weight: 400;
+    color: var(--color-accent);
+    text-decoration: none;
+    white-space: nowrap;
   }
 
-  /* ── Growth Chart ────────────────────────────────────── */
+  .home-section__more:hover {
+    text-decoration: underline;
+  }
+
+  /* ── Featured works ──────────────────────────────────── */
+  .home-works {
+    display: grid;
+    gap: 16px;
+  }
+
+  .home-work {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    overflow: hidden;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .home-work:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .home-work__cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    object-position: top center;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .home-work__body {
+    padding: 16px 18px 18px;
+  }
+
+  .home-work__title {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  .home-work:hover .home-work__title {
+    color: var(--color-accent);
+  }
+
+  .home-work__period {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-soft);
+  }
+
+  .home-work__summary {
+    margin: 8px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--color-text-soft);
+  }
+
+  .home-work__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .home-work__tag {
+    font-size: 0.66rem;
+    padding: 2px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-soft);
+    color: var(--color-text-soft);
+  }
+
+  /* ── Graphics strip ──────────────────────────────────── */
+  .home-graphics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-graphic {
+    display: block;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--color-bg-soft);
+    transition: border-color var(--transition);
+  }
+
+  .home-graphic:hover {
+    border-color: var(--color-accent);
+  }
+
+  .home-graphic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── Log list ────────────────────────────────────────── */
+  .home-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    overflow: hidden;
+  }
+
+  .home-log li + li {
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .home-log a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    text-decoration: none;
+    color: inherit;
+    transition: background var(--transition);
+  }
+
+  .home-log a:hover {
+    background: var(--color-bg-soft);
+  }
+
+  .home-log time {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-log span {
+    font-size: 0.87rem;
+    font-weight: 600;
+  }
+
+  .home-log a:hover span {
+    color: var(--color-accent);
+  }
+
+  /* ── Growth chart ────────────────────────────────────── */
   .chart-card {
     background: var(--color-bg-card);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
-    padding: 20px 24px 16px;
-    margin-bottom: 44px;
+    padding: 18px 20px 14px;
+    margin-bottom: 16px;
   }
 
   .chart-card__svg {
@@ -134,172 +351,127 @@
     background: var(--color-accent);
   }
 
-  /* ── Log List ────────────────────────────────────────── */
-  .log-list {
-    list-style: none;
-    background: var(--color-bg-card);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-  }
-
-  .log-item {
-    border-bottom: 1px solid var(--color-border-light);
-  }
-
-  .log-item:last-child {
-    border-bottom: none;
-  }
-
-  .log-item__link {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 18px 24px;
-    text-decoration: none;
-    color: inherit;
-    transition: background var(--transition);
-  }
-
-  .log-item__link:hover {
-    background: var(--color-bg-soft);
-  }
-
-  .log-item__link:hover .log-item__title {
-    color: var(--color-accent);
-  }
-
-  .log-item__link:hover .log-item__arrow {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  /* Date column */
-  .log-item__date {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--color-text-soft);
-    letter-spacing: 0;
-    min-width: 96px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Category badge */
-  .log-item__badge {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    font-size: 0.7rem;
-    font-weight: 500;
-    padding: 3px 10px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-    color: var(--color-text-soft);
-    background: var(--color-bg-soft);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-  }
-
-  .log-item__badge--monthly {
-    border-color: var(--color-border);
-    color: var(--color-text-soft);
-    background: var(--color-bg-soft);
-  }
-
-  /* Title */
-  .log-item__title {
-    flex: 1;
-    font-size: 0.925rem;
-    font-weight: 600;
-    color: var(--color-text);
-    transition: color var(--transition);
-    line-height: 1.5;
-  }
-
-  /* Arrow indicator */
-  .log-item__arrow {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    color: var(--color-text-soft);
-    opacity: 0;
-    transform: translateX(-4px);
-    transition: all var(--transition);
-  }
-
-  /* ── Empty State ─────────────────────────────────────── */
-  .log-empty {
-    text-align: center;
-    padding: 64px 24px;
-    color: var(--color-text-soft);
-    font-size: 0.9rem;
-    background: var(--color-bg-card);
-    border-radius: var(--radius-md);
-    border: 1px dashed var(--color-border);
-  }
-
-  .log-empty__icon {
-    font-size: 2rem;
-    margin-bottom: 12px;
-    opacity: 0.5;
-  }
-
   /* ── Responsive ──────────────────────────────────────── */
   @media (max-width: 640px) {
-    .hero {
-      padding: 40px 0 28px;
+    .home-hero {
+      padding: 36px 0 32px;
     }
 
-    .hero__title {
-      font-size: 1.8rem;
+    .home-hero__headline {
+      font-size: 1.85rem;
     }
 
-    .log-item__link {
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 14px 16px;
+    .home-intro {
+      padding: 20px;
+      margin-bottom: 44px;
     }
 
-    .log-item__date {
-      min-width: auto;
-      font-size: 0.75rem;
+    .home-section {
+      margin-bottom: 44px;
     }
 
-    .log-item__title {
-      width: 100%;
-      order: 3;
-      font-size: 0.875rem;
-    }
-
-    .log-item__arrow {
-      display: none;
+    .home-log a {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
     }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Hero -->
-<section class="hero" id="hero">
-  <h1 class="hero__title">Iterate<span>.log</span></h1>
-  <p class="hero__subtitle">日々の学びを、積み重ねる。</p>
+<!-- Hero：何をする人かを最初に出す -->
+<section class="home-hero" id="home-hero">
+  <p class="home-hero__eyebrow">MAHIRO — ITERATE.LOG</p>
+  <h1 class="home-hero__headline">作って、描いて、<span class="accent">現場に立つ。</span></h1>
+  {% if tagline %}
+  <p class="home-hero__tagline">{{ tagline }}</p>
+  {% endif %}
+
+  {% if social_links %}
+  <div class="home-hero__social">
+    {% for social in social_links %}
+    <a href="{{ social.url }}" class="home-social-btn" target="_blank" rel="noopener noreferrer">
+      {% if social.svg_content %}{{ social.svg_content | safe }}{% endif %}
+      <span>{{ social.label }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
 </section>
 
-{% if chart %}
-<!-- Growth chart -->
-<section id="growth-section">
-  <div class="section-header">
-    <h2 class="section-header__title">Growth</h2>
-    <span class="section-header__count">{{ chart.months }} months</span>
+<!-- 自己紹介 -->
+{% if intro %}
+<section class="home-intro" id="home-intro">
+  {% for line in intro %}
+  <p>{{ line }}</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<!-- 代表作 -->
+{% if works %}
+<section class="home-section" id="home-works">
+  <div class="home-section__head">
+    <h2 class="home-section__title">Works</h2>
+    <a href="/works" class="home-section__more">作品をすべて見る（{{ works_total }}件） →</a>
   </div>
 
+  <div class="home-works">
+    {% for work in works %}
+    <a href="/works/{{ work.id }}" class="home-work">
+      {% if work.cover %}
+      <img class="home-work__cover" src="/static/img/{{ work.cover }}" alt="" loading="lazy" />
+      {% endif %}
+      <div class="home-work__body">
+        <h3 class="home-work__title">{{ work.title }}</h3>
+        <span class="home-work__period">{{ work.period }}</span>
+        <p class="home-work__summary">{{ work.summary }}</p>
+        {% if work.tags %}
+        <div class="home-work__tags">
+          {% for tag in work.tags[:5] %}
+          <span class="home-work__tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- グラフィック -->
+{% if designs %}
+<section class="home-section" id="home-graphics">
+  <div class="home-section__head">
+    <h2 class="home-section__title">Graphics</h2>
+    <a href="/graphics" class="home-section__more">グラフィックを見る →</a>
+  </div>
+
+  <div class="home-graphics">
+    {% for design in designs %}
+    <a href="/graphics/{{ design.id }}" class="home-graphic" title="{{ design.title }}">
+      {% if design.thumbnail %}
+      <img src="/static/img/{{ design.thumbnail }}" alt="{{ design.title }}" loading="lazy" />
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- 記録 -->
+<section class="home-section" id="home-log">
+  <div class="home-section__head">
+    <h2 class="home-section__title">Log</h2>
+    <a href="/log" class="home-section__more">記録をすべて見る（{{ entries_total }}件） →</a>
+  </div>
+
+  {% if chart %}
   <div class="chart-card">
     <svg class="chart-card__svg" viewBox="0 0 {{ chart.width }} {{ chart.height }}"
          role="img" aria-label="月ごとの成長実感の推移（5段階）">
-      <!-- 目盛り線（1〜5） -->
       {% for line in chart.gridlines %}
       <line class="chart-grid" x1="{{ chart.plot_left }}" y1="{{ line.y }}"
             x2="{{ chart.plot_right }}" y2="{{ line.y }}" />
@@ -307,7 +479,6 @@
             text-anchor="end">{{ line.value }}</text>
       {% endfor %}
 
-      <!-- 折れ線と各月の点 -->
       {% for s in chart.series %}
       <polyline class="chart-line chart-line--{{ s.modifier }}" points="{{ s.polyline }}" />
       {% for point in s.points %}
@@ -317,7 +488,6 @@
       {% endfor %}
       {% endfor %}
 
-      <!-- 月ラベル -->
       {% for label in chart.labels %}
       <text class="chart-axis-label" x="{{ label.x }}" y="{{ chart.label_y }}"
             text-anchor="middle">{{ label.text }}</text>
@@ -332,38 +502,19 @@
       {% endfor %}
     </div>
   </div>
-</section>
-{% endif %}
-
-<!-- Log list -->
-<section id="log-section">
-  <div class="section-header">
-    <h2 class="section-header__title">Updates</h2>
-    <span class="section-header__count">{{ entries | length }} entries</span>
-  </div>
+  {% endif %}
 
   {% if entries %}
-  <ul class="log-list" id="log-list">
+  <ul class="home-log">
     {% for entry in entries %}
-    <li class="log-item">
-      <a href="/log/{{ entry.type }}/{{ entry.filename }}" class="log-item__link" id="log-{{ loop.index }}">
-        <time class="log-item__date" datetime="{{ entry.date }}">{{ entry.date }}</time>
-        <span class="log-item__badge{% if entry.type == 'monthly' %} log-item__badge--monthly{% endif %}">
-          {{ entry.category if entry.category else ('月次振り返り' if entry.type == 'monthly' else '記録') }}
-        </span>
-        <span class="log-item__title">{{ entry.title }}</span>
-        <svg class="log-item__arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
+    <li>
+      <a href="/log/{{ entry.type }}/{{ entry.filename }}">
+        <time datetime="{{ entry.date }}">{{ entry.date }}</time>
+        <span>{{ entry.title }}</span>
       </a>
     </li>
     {% endfor %}
   </ul>
-  {% else %}
-  <div class="log-empty" id="log-empty">
-    <div class="log-empty__icon">📝</div>
-    <p>まだ記録がありません。<br />reflections/ にMarkdownを追加してみましょう。</p>
-  </div>
   {% endif %}
 </section>
 {% endblock %}

@@ -10,6 +10,8 @@ tags:
 summary: "出場した大会を「首かけパス」風のカードとして集めるWebアプリ。順位に関係なく、出場するごとに1枚発行される。大会データは start.gg の公開APIから取得する。"
 thumbnail_svg: "controller.svg"
 order: 8
+cover: "taikai-pass-lp.jpg"
+featured: true
 ---
 
 <figure>

@@ -10,6 +10,8 @@ tags:
 summary: "幕張メッセのゲームイベントを回るための個人用スケジュール管理アプリ。HTML1枚・依存ゼロで動作し、保存は端末内だけ。ホーム画面から全画面で起動できる。"
 thumbnail_svg: "globe.svg"
 order: 6
+cover: "makuhari-board-lp.jpg"
+featured: true
 ---
 
 <figure>

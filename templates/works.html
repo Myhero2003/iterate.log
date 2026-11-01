@@ -51,6 +51,11 @@
     overflow: hidden;
   }
 
+  /* display: block が [hidden] の display:none に勝ってしまうので打ち消す */
+  .work-card[hidden] {
+    display: none;
+  }
+
   .work-card::before {
     content: '';
     position: absolute;
@@ -187,6 +192,108 @@
     transition: all var(--transition);
   }
 
+  /* ── Toolbar（並べ替え・絞り込み） ───────────────────── */
+  .works-toolbar {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .works-toolbar__row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .works-toolbar__row--tags {
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .works-toolbar__label {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--color-text-soft);
+    padding-top: 5px;
+  }
+
+  .works-sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .works-sort__btn,
+  .works-tag {
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    padding: 5px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    color: var(--color-text-soft);
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition), background var(--transition);
+  }
+
+  .works-sort__btn:hover,
+  .works-tag:hover {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+  }
+
+  .works-sort__btn.is-active,
+  .works-tag.is-active {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  [data-theme='dark'] .works-sort__btn.is-active,
+  [data-theme='dark'] .works-tag.is-active {
+    color: #000000;
+  }
+
+  .works-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .works-tag__count {
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    opacity: 0.7;
+  }
+
+  .works-tag--more {
+    border-style: dashed;
+  }
+
+  .works-count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-soft);
+  }
+
+  @media (max-width: 640px) {
+    .works-toolbar__row {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .works-toolbar__label {
+      padding-top: 0;
+    }
+  }
+
   /* ── Empty State ─────────────────────────────────────── */
   .works-empty {
     text-align: center;
@@ -261,12 +368,48 @@
   <p class="works-hero__subtitle">これまでに取り組んだプロジェクト</p>
 </section>
 
+<!-- Toolbar: 並べ替えとタグ絞り込み（JSが無い場合は非表示のまま、カードはそのまま並ぶ） -->
+{% if projects %}
+<div class="works-toolbar" id="works-toolbar" hidden>
+  <div class="works-toolbar__row">
+    <span class="works-toolbar__label">並べ替え</span>
+    <div class="works-sort" id="works-sort" role="group" aria-label="並べ替え">
+      <button type="button" class="works-sort__btn is-active" data-sort="recommended">おすすめ順</button>
+      <button type="button" class="works-sort__btn" data-sort="newest">新しい順</button>
+      <button type="button" class="works-sort__btn" data-sort="oldest">古い順</button>
+    </div>
+  </div>
+
+  <div class="works-toolbar__row works-toolbar__row--tags">
+    <span class="works-toolbar__label">絞り込み</span>
+    <div class="works-tags" id="works-tags">
+      <button type="button" class="works-tag is-active" data-tag="">すべて<span class="works-tag__count">{{ projects | length }}</span></button>
+      {% for tag in tags %}
+      <button type="button" class="works-tag{% if tag.count < 2 %} works-tag--rare{% endif %}" data-tag="{{ tag.name }}"{% if tag.count < 2 %} hidden{% endif %}>
+        {{ tag.name }}<span class="works-tag__count">{{ tag.count }}</span>
+      </button>
+      {% endfor %}
+      {% if tags | selectattr('count', 'lt', 2) | list | length %}
+      <button type="button" class="works-tag works-tag--more" id="works-tags-more">
+        + 1件のみのタグ（{{ tags | selectattr('count', 'lt', 2) | list | length }}）
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="works-count" id="works-count" aria-live="polite"></p>
+</div>
+{% endif %}
+
 <!-- Project cards -->
 <section id="works-section">
   {% if projects %}
   <div class="works-grid" id="works-grid">
     {% for project in projects %}
-    <a href="/works/{{ project.id }}" class="work-card" id="work-{{ loop.index }}">
+    <a href="/works/{{ project.id }}" class="work-card" id="work-{{ loop.index }}"
+       data-order="{{ project.order }}"
+       data-start="{{ project.start }}"
+       data-tags="{{ project.tags | join('|') }}">
       <div class="work-card__header">
         <div class="work-card__emoji">
           {% if project.thumbnail_svg_content %}
@@ -307,5 +450,111 @@
     <p>まだプロジェクトがありません。<br />works/ にMarkdownを追加してみましょう。</p>
   </div>
   {% endif %}
+
+  <div class="works-empty" id="works-no-match" hidden>
+    <div class="works-empty__icon">🔍</div>
+    <p>このタグの作品はありません。</p>
+  </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var grid = document.getElementById('works-grid');
+  var toolbar = document.getElementById('works-toolbar');
+  if (!grid || !toolbar) return;
+
+  // JSが動く環境でだけツールバーを出す
+  toolbar.hidden = false;
+
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.work-card'));
+  var sortButtons = Array.prototype.slice.call(document.querySelectorAll('.works-sort__btn'));
+  var tagButtons = Array.prototype.slice.call(document.querySelectorAll('.works-tag[data-tag]'));
+  var moreButton = document.getElementById('works-tags-more');
+  var countLabel = document.getElementById('works-count');
+  var noMatch = document.getElementById('works-no-match');
+
+  var state = { sort: 'recommended', tag: '' };
+
+  var comparators = {
+    recommended: function (a, b) { return num(a, 'order') - num(b, 'order'); },
+    newest: function (a, b) {
+      return str(b, 'start').localeCompare(str(a, 'start')) || num(b, 'order') - num(a, 'order');
+    },
+    oldest: function (a, b) {
+      return str(a, 'start').localeCompare(str(b, 'start')) || num(a, 'order') - num(b, 'order');
+    }
+  };
+
+  function num(el, key) { return parseInt(el.getAttribute('data-' + key), 10) || 0; }
+  function str(el, key) { return el.getAttribute('data-' + key) || ''; }
+  function tagsOf(el) { return str(el, 'tags').split('|').filter(Boolean); }
+
+  function apply() {
+    cards.slice().sort(comparators[state.sort]).forEach(function (card) {
+      grid.appendChild(card); // 並べ替えはDOMの順序を入れ替えるだけ
+    });
+
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = !state.tag || tagsOf(card).indexOf(state.tag) !== -1;
+      card.hidden = !match;
+      if (match) shown++;
+    });
+
+    noMatch.hidden = shown !== 0;
+    countLabel.textContent = state.tag
+      ? state.tag + ' の作品 ' + shown + '件 / 全' + cards.length + '件'
+      : '全' + cards.length + '件';
+
+    sortButtons.forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-sort') === state.sort);
+    });
+    tagButtons.forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-tag') === state.tag);
+    });
+
+    // リンクを共有・再読み込みしても同じ状態に戻るようURLへ反映する
+    var query = [];
+    if (state.tag) query.push('tag=' + encodeURIComponent(state.tag));
+    if (state.sort !== 'recommended') query.push('sort=' + state.sort);
+    history.replaceState(null, '', query.length ? '?' + query.join('&') : location.pathname);
+  }
+
+  sortButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.sort = button.getAttribute('data-sort');
+      apply();
+    });
+  });
+
+  tagButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var tag = button.getAttribute('data-tag');
+      state.tag = (tag && tag !== state.tag) ? tag : ''; // 同じタグをもう一度押したら解除
+      apply();
+    });
+  });
+
+  if (moreButton) {
+    moreButton.addEventListener('click', function () {
+      document.querySelectorAll('.works-tag--rare').forEach(function (b) { b.hidden = false; });
+      moreButton.hidden = true;
+    });
+  }
+
+  // URLの指定を初期状態として読む
+  var params = new URLSearchParams(location.search);
+  var initialTag = params.get('tag') || '';
+  if (initialTag && tagButtons.some(function (b) { return b.getAttribute('data-tag') === initialTag; })) {
+    state.tag = initialTag;
+    var rare = document.querySelector('.works-tag--rare[data-tag="' + CSS.escape(initialTag) + '"]');
+    if (rare && moreButton) { moreButton.click(); }
+  }
+  if (comparators[params.get('sort')]) state.sort = params.get('sort');
+
+  apply();
+})();
+</script>
 {% endblock %}
