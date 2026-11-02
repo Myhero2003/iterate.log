@@ -104,6 +104,9 @@
         linear-gradient(to right, var(--color-pattern-1) 1px, transparent 1px),
         linear-gradient(to bottom, var(--color-pattern-2) 1px, transparent 1px);
       background-size: 40px 40px;
+      /* 画面幅いっぱいに広げる要素（トップのヒーローなど）が横スクロールを生まないようにする。
+         clip はスクロール領域を作らないので、ヘッダーの sticky はそのまま効く */
+      overflow-x: clip;
       line-height: 1.6;
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
@@ -225,10 +228,6 @@
       white-space: nowrap;
     }
 
-    .theme-toggle {
-      flex-shrink: 0;
-    }
-
     /* ── Responsive ────────────────────────────────────────── */
     @media (max-width: 640px) {
       .site-nav__inner {
@@ -248,49 +247,116 @@
       }
     }
 
-    /* スマホ幅（iPhone等）では、4項目＋ロゴ＋テーマ切替を1行に収める */
-    @media (max-width: 420px) {
-      .site-nav__inner {
-        gap: 10px;
-      }
-
-      .site-nav__logo {
-        font-size: 0.9rem;
-      }
-
-      .site-nav__links {
-        gap: 10px;
-      }
-
-      .site-nav__links a {
-        font-size: 0.75rem;
-      }
-    }
-
-    /* ── Theme Toggle ────────────────────────────────────── */
-    .theme-toggle {
+    /* ── ハンバーガーメニュー ─────────────────────────── */
+    /* ボタンはPCでは出さない。JSが無いときはメニューを畳まず、今までどおりリンクを並べる */
+    .nav-toggle {
+      display: none;
       background: none;
       border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
       color: var(--color-nav-text);
       width: 32px;
       height: 32px;
+      padding: 0;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: color var(--transition), border-color var(--transition);
+    }
+
+    .nav-toggle:hover {
+      color: var(--color-nav-text-hover);
+      border-color: var(--color-accent);
+    }
+
+    .nav-toggle svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .nav-toggle__close { display: none; }
+    .site-nav.is-open .nav-toggle__open { display: none; }
+    .site-nav.is-open .nav-toggle__close { display: block; }
+
+    @media (max-width: 640px) {
+      .has-js .nav-toggle {
+        display: inline-flex;
+      }
+
+      /* 畳んだメニューは、ヘッダーの下に開く板として出す */
+      .has-js .site-nav__links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        padding: 6px 16px 14px;
+        background: var(--color-nav-bg);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: var(--shadow-md);
+      }
+
+      .has-js .site-nav.is-open .site-nav__links {
+        display: flex;
+      }
+
+      .has-js .site-nav__links li + li {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .has-js .site-nav__links a {
+        display: block;
+        padding: 13px 2px;
+        font-size: 0.95rem;
+      }
+
+      /* 板の中ではホバー時の下線は使わない */
+      .has-js .site-nav__links a::after {
+        display: none;
+      }
+    }
+
+    /* ── Theme Toggle（画面の右下に常に出す） ──────────── */
+    .theme-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 150;
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: all var(--transition);
       padding: 0;
+      cursor: pointer;
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      color: var(--color-text-soft);
+      box-shadow: var(--shadow-md);
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
     }
 
     .theme-toggle:hover {
       border-color: var(--color-accent);
       color: var(--color-accent);
-      background: rgba(var(--color-accent-rgb), 0.1);
+      background: var(--color-bg-soft);
     }
 
     .theme-toggle svg {
-      width: 16px;
-      height: 16px;
+      width: 19px;
+      height: 19px;
+    }
+
+    @media (max-width: 640px) {
+      .theme-toggle {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        width: 40px;
+        height: 40px;
+      }
     }
 
     [data-theme='dark'] .theme-toggle__icon-sharp { display: none; }
@@ -329,6 +395,9 @@
   <!-- Theme Init -->
   <script>
     (function() {
+      // JSが動く環境の目印。これが付いているときだけ、狭い画面でメニューを畳む
+      document.documentElement.classList.add('has-js');
+
       const theme = localStorage.getItem('site-theme') || 'sharp';
       if (theme === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
@@ -342,19 +411,20 @@
   <nav class="site-nav">
     <div class="site-nav__inner">
       <a href="/" class="site-nav__logo">Iterate<span>.log</span></a>
-      <ul class="site-nav__links">
-        {# ロゴが「/」へのリンクなので、Home は置かない（スマホ幅で5項目は入らない） #}
+      <ul class="site-nav__links" id="site-nav-links">
+        {# ロゴが「/」へのリンクなので、Home は置かない #}
         <li><a href="/works">Works</a></li>
         <li><a href="/graphics">Graphics</a></li>
         <li><a href="/log">Log</a></li>
         <li><a href="/profile">Profile</a></li>
       </ul>
-      <button class="theme-toggle" id="theme-toggle" title="デザインを切り替え" aria-label="デザインを切り替え">
-        <svg class="theme-toggle__icon-sharp" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      <button class="nav-toggle" id="nav-toggle" type="button"
+              aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav-links">
+        <svg class="nav-toggle__open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
         </svg>
-        <svg class="theme-toggle__icon-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <svg class="nav-toggle__close" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
     </div>
@@ -373,9 +443,57 @@
     </p>
   </footer>
 
+  <!-- テーマ切替（画面右下に固定） -->
+  <button class="theme-toggle" id="theme-toggle" title="デザインを切り替え" aria-label="デザインを切り替え">
+    <svg class="theme-toggle__icon-sharp" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+    </svg>
+    <svg class="theme-toggle__icon-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+    </svg>
+  </button>
+
   {% block scripts %}{% endblock %}
 
   <script>
+    // ハンバーガーメニュー
+    (function () {
+      const nav = document.querySelector('.site-nav');
+      const toggle = document.getElementById('nav-toggle');
+      if (!nav || !toggle) return;
+
+      function setOpen(open) {
+        nav.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(!nav.classList.contains('is-open'));
+      });
+
+      // メニュー内のリンクを押したら閉じる
+      nav.querySelectorAll('.site-nav__links a').forEach(function (link) {
+        link.addEventListener('click', function () { setOpen(false); });
+      });
+
+      // メニューの外を押す / Esc で閉じる
+      document.addEventListener('click', function (event) {
+        if (nav.classList.contains('is-open') && !nav.contains(event.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+
+      // 画面を広げたときに開きっぱなしにしない
+      window.matchMedia('(min-width: 641px)').addEventListener('change', function (event) {
+        if (event.matches) setOpen(false);
+      });
+    })();
+
     const themeToggle = document.getElementById('theme-toggle');
     themeToggle.addEventListener('click', () => {
       const currentTheme = document.documentElement.getAttribute('data-theme');

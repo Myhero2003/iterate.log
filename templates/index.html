@@ -1,13 +1,50 @@
 {% extends "base.html" %}
 
-{% block title %}Iterate.log — mahiro{% endblock %}
+{% block title %}Iterate.log — MY HERO{% endblock %}
 
 {% block head_extra %}
 <meta name="description" content="{{ tagline }}" />
 <style>
   /* ── Hero ────────────────────────────────────────────── */
+  /* 本文は 720px の枠に入っているが、ヒーローだけ画面幅いっぱいに広げる。
+     左右に負のマージンで枠の外へ出し、内側のパディングで文字は枠の位置に揃える */
   .home-hero {
-    padding: 56px 0 44px;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    margin-top: -48px; /* .site-main の上パディングを打ち消して、ナビに密着させる */
+    margin-bottom: 56px;
+    /* 50vw - (720/2) + 24 = 本文の左端に揃う位置 */
+    padding-left: max(24px, calc(50vw - 336px));
+    padding-right: max(24px, calc(50vw - 336px));
+    padding-top: clamp(64px, 11vh, 120px);
+    padding-bottom: clamp(56px, 10vh, 104px);
+    min-height: calc(100vh - 60px); /* 画面の高さいっぱい（60px はヘッダーの高さ） */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    background:
+      radial-gradient(900px 420px at 18% 0%, rgba(var(--color-accent-rgb), 0.16), transparent 60%),
+      radial-gradient(700px 380px at 100% 100%, rgba(var(--color-accent-rgb), 0.10), transparent 62%),
+      var(--color-bg-soft);
+  }
+
+  /* 背景のうっすらした格子は、ヒーローの中でも続ける */
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, var(--color-pattern-1) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-pattern-2) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .home-hero > * {
+    position: relative; /* 格子より前に出す */
   }
 
   .home-hero__eyebrow {
@@ -20,12 +57,17 @@
 
   .home-hero__headline {
     font-family: var(--font-heading);
-    font-size: 2.6rem;
+    font-size: clamp(2.1rem, 5.2vw, 3.4rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.25;
     color: var(--color-text);
     margin-bottom: 16px;
+  }
+
+  /* 「作って、描いて、」/「現場に立つ。」で必ず2行に割る */
+  .home-hero__line {
+    display: block;
   }
 
   .home-hero__headline .accent {
@@ -354,11 +396,13 @@
   /* ── Responsive ──────────────────────────────────────── */
   @media (max-width: 640px) {
     .home-hero {
-      padding: 36px 0 32px;
-    }
-
-    .home-hero__headline {
-      font-size: 1.85rem;
+      margin-top: -32px; /* スマホでは .site-main の上パディングが 32px */
+      margin-bottom: 40px;
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-top: 48px;
+      padding-bottom: 44px;
+      min-height: 0;
     }
 
     .home-intro {
@@ -382,8 +426,11 @@
 {% block content %}
 <!-- Hero：何をする人かを最初に出す -->
 <section class="home-hero" id="home-hero">
-  <p class="home-hero__eyebrow">MAHIRO — ITERATE.LOG</p>
-  <h1 class="home-hero__headline">作って、描いて、<span class="accent">現場に立つ。</span></h1>
+  <p class="home-hero__eyebrow">MY HERO — ITERATE.LOG</p>
+  <h1 class="home-hero__headline">
+    <span class="home-hero__line">作って、描いて、</span>
+    <span class="home-hero__line accent">現場に立つ。</span>
+  </h1>
   {% if tagline %}
   <p class="home-hero__tagline">{{ tagline }}</p>
   {% endif %}

@@ -765,6 +765,12 @@ def graphics_detail(design_id: str):
     )
 
 
+@app.errorhandler(404)
+def not_found(_error):
+    """404 — サイトのデザインのまま、戻り先を案内する。"""
+    return render_template("404.html"), 404
+
+
 # Serve prototype files (so iframe at /prototypes/... works in dev)
 @app.route('/prototypes/<path:filename>')
 def prototypes_files(filename: str):

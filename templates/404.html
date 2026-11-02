@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}ページが見つかりません — Iterate.log{% endblock %}
+
+{% block head_extra %}
+<meta name="robots" content="noindex" />
+<style>
+  .notfound {
+    text-align: center;
+    padding: 72px 0 56px;
+  }
+
+  .notfound__code {
+    font-family: var(--font-mono);
+    font-size: 4rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 18px;
+  }
+
+  .notfound__title {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin-bottom: 12px;
+  }
+
+  .notfound__text {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: var(--color-text-soft);
+    margin-bottom: 32px;
+  }
+
+  .notfound__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .notfound__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+    color: var(--color-text);
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: border-color var(--transition), color var(--transition), background var(--transition);
+  }
+
+  .notfound__link:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: var(--color-bg-soft);
+  }
+
+  .notfound__link--primary {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  [data-theme='dark'] .notfound__link--primary {
+    color: #000000;
+  }
+
+  .notfound__link--primary:hover {
+    background: var(--color-accent);
+    color: #FFFFFF;
+    opacity: 0.88;
+  }
+
+  [data-theme='dark'] .notfound__link--primary:hover {
+    color: #000000;
+  }
+
+  @media (max-width: 640px) {
+    .notfound {
+      padding: 48px 0 40px;
+    }
+
+    .notfound__code {
+      font-size: 3rem;
+    }
+
+    .notfound__links {
+      flex-direction: column;
+    }
+
+    .notfound__link {
+      justify-content: center;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="notfound" id="notfound">
+  <p class="notfound__code">404</p>
+  <h1 class="notfound__title">ページが見つかりません</h1>
+  <p class="notfound__text">
+    URL が変わったか、記事が消えているかもしれません。<br />
+    下のどこかから探してみてください。
+  </p>
+
+  <div class="notfound__links">
+    <a href="/" class="notfound__link notfound__link--primary">トップへ戻る</a>
+    <a href="/works" class="notfound__link">Works（作品）</a>
+    <a href="/graphics" class="notfound__link">Graphics</a>
+    <a href="/log" class="notfound__link">Log（記録）</a>
+  </div>
+</section>
+{% endblock %}
