@@ -12,7 +12,7 @@ from pathlib import Path
 
 import markdown
 import yaml
-from flask import Flask, abort, render_template, send_from_directory
+from flask import Flask, abort, render_template, request, send_from_directory
 
 app = Flask(__name__)
 
@@ -193,6 +193,40 @@ def collect_reflections() -> list[dict]:
     for item in entries:
         item.pop("_sort_key", None)
     return entries
+
+
+# ── OGP（SNSに貼ったときのカード） ──────────────────────────────────
+
+# 公開URL。Vercel側で SITE_URL を設定すれば差し替えられる
+SITE_URL = os.environ.get("SITE_URL", "https://iterate-log.vercel.app").rstrip("/")
+SITE_NAME = "Iterate.log"
+DEFAULT_OG_IMAGE = "img/ogp-default.jpg"
+
+
+@app.context_processor
+def inject_og_defaults() -> dict:
+    """全ページ共通のOGP既定値。ルート側で og_title などを渡せば上書きされる。"""
+    meta, _body = parse_frontmatter((CONTENT_DIR / "profile.md").read_text(encoding="utf-8"))
+    headline = str(meta.get("headline", "")).strip()
+
+    return {
+        "site_name": SITE_NAME,
+        "og_title": f"MY HERO — {headline}" if headline else SITE_NAME,
+        "og_description": str(meta.get("tagline", "")).strip(),
+        "og_image": absolute_url("/static/" + DEFAULT_OG_IMAGE),
+        "og_url": absolute_url(request.path),
+        "og_type": "website",
+    }
+
+
+def absolute_url(path: str) -> str:
+    """OGPは絶対URLでないと読まれないので、サイトのURLと連結する。"""
+    return f"{SITE_URL}/{path.lstrip('/')}"
+
+
+def static_image_url(relative: str) -> str:
+    """static/img/ 以下の画像を、OGP用の絶対URLにする。"""
+    return absolute_url(f"/static/img/{relative.lstrip('/')}")
 
 
 # ── External feeds (GitHub / note) ───────────────────────────────────
@@ -591,6 +625,7 @@ def index():
         "index.html",
         headline=meta.get("headline", ""),
         tagline=meta.get("tagline", ""),
+        hero_slides=meta.get("hero_slides") or [],
         intro=[line for line in str(meta.get("intro", "")).splitlines() if line.strip()],
         social_links=extract_social_links((CONTENT_DIR / "profile.md").read_text(encoding="utf-8")),
         works=featured_works(projects),
@@ -633,6 +668,8 @@ def log_detail(entry_type: str, filename: str):
         meta=meta,
         content=content_html,
         entry_type=entry_type,
+        og_title=f"{meta.get('title', 'Log')} — {SITE_NAME}",
+        og_type="article",
     )
 
 
@@ -722,11 +759,17 @@ def works_detail(work_id: str):
     meta, body = parse_frontmatter(raw)
     content_html = load_markdown_html(body)
 
+    cover = meta.get("cover")
+
     return render_template(
         "works_detail.html",
         meta=meta,
         content=content_html,
         work_id=work_id,
+        og_title=f"{meta.get('title', 'Works')} — {SITE_NAME}",
+        og_description=meta.get("summary", ""),
+        og_image=static_image_url(cover) if cover else None,
+        og_type="article",
     )
 
 
@@ -762,6 +805,10 @@ def graphics_detail(design_id: str):
         content=content_html,
         images=images,
         design_id=design_id,
+        og_title=f"{meta.get('title', 'Graphics')} — {SITE_NAME}",
+        og_description=meta.get("summary", ""),
+        og_image=static_image_url(images[0]) if images else None,
+        og_type="article",
     )
 
 

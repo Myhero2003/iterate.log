@@ -3,6 +3,14 @@ title: "Profile - MY HERO"
 name: "MY HERO"
 headline: "作って、描いて、現場に立つ。"
 tagline: "本業はエンジニア。そのかたわらで Web アプリを作り、グラフィックを描き、月に一度は eスポーツ大会のスタッフをしています。"
+hero_slides:              # トップ上部で順に流す画像（static/img/ からの相対パス）
+  - "hero/taikai-pass.jpg"
+  - "hero/graphic-obs.jpg"
+  - "hero/makuhari-board.jpg"
+  - "hero/graphic-evo.jpg"
+  - "hero/ma-carte.jpg"
+  - "hero/graduation-research.jpg"
+  - "hero/scoreboard.jpg"
 intro: |
   福岡出身、長崎の大学で情報系を専攻。ゲーム制作サークルで Unity を使った開発と、大会の告知デザイン・配信を担当していました。
   2026年に卒業し、今は神戸で働く社会人1年目です。

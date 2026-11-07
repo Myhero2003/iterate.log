@@ -10,6 +10,7 @@ tags:
 summary: "3Dモデルなど立体作品の成果物を、バーチャル空間上でインタラクティブに閲覧できるポートフォリオシステムを卒業研究として開発。"
 thumbnail_svg: "graduation-cap.svg"
 order: 1
+cover: "graduation-research-cover.jpg"
 ---
 
 ## 紹介映像 {: .icon-video}

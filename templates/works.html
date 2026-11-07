@@ -3,7 +3,6 @@
 {% block title %}Works — Iterate.log{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="Iterate.log — 実績・プロジェクト一覧ページ。" />
 <style>
   /* ── Works Page Header ────────────────────────────────── */
   .works-hero {
@@ -43,12 +42,67 @@
     text-decoration: none;
     color: inherit;
     display: block;
+    padding: 0;
+    overflow: hidden;
     transition:
       transform var(--transition),
       box-shadow var(--transition),
       border-color var(--transition);
     position: relative;
     overflow: hidden;
+  }
+
+  /* ── カード上部の画像／アイコンの帯 ─────────────────── */
+  .work-card__visual {
+    position: relative;
+    aspect-ratio: 16 / 6.5;
+    overflow: hidden;
+    background: var(--color-bg-soft);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .work-card__visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .work-card:hover .work-card__visual img {
+    transform: scale(1.03);
+  }
+
+  /* 画像がない作品は、アイコンを中央に置いた帯で揃える */
+  .work-card__visual--icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(420px 160px at 50% 120%, rgba(var(--color-accent-rgb), 0.18), transparent 70%),
+      var(--color-bg-soft);
+  }
+
+  .work-card__visual--icon svg {
+    width: 44px;
+    height: 44px;
+    color: var(--color-accent);
+    opacity: 0.85;
+  }
+
+  .work-card__visual--icon span {
+    font-size: 2rem;
+  }
+
+  .work-card__inner {
+    padding: 22px 28px 24px;
+  }
+
+  @media (max-width: 640px) {
+    .work-card__inner {
+      padding: 18px 20px 20px;
+    }
   }
 
   /* display: block が [hidden] の display:none に勝ってしまうので打ち消す */
@@ -410,14 +464,19 @@
        data-order="{{ project.order }}"
        data-start="{{ project.start }}"
        data-tags="{{ project.tags | join('|') }}">
-      <div class="work-card__header">
-        <div class="work-card__emoji">
-          {% if project.thumbnail_svg_content %}
-          {{ project.thumbnail_svg_content | safe }}
-          {% else %}
-          {{ project.thumbnail_emoji }}
-          {% endif %}
-        </div>
+      {# 画像があれば写真、無ければアイコンの帯。どのカードも同じ高さの絵が入る #}
+      <div class="work-card__visual{% if not project.cover %} work-card__visual--icon{% endif %}">
+        {% if project.cover %}
+        <img src="/static/img/{{ project.cover }}" alt="" loading="lazy" />
+        {% elif project.thumbnail_svg_content %}
+        {{ project.thumbnail_svg_content | safe }}
+        {% else %}
+        <span>{{ project.thumbnail_emoji }}</span>
+        {% endif %}
+      </div>
+
+      <div class="work-card__inner">
+        <div class="work-card__header">
         <div class="work-card__header-text">
           <h2 class="work-card__title">{{ project.title }}</h2>
           <div class="work-card__period">
@@ -440,6 +499,7 @@
         <svg class="work-card__arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
         </svg>
+      </div>
       </div>
     </a>
     {% endfor %}

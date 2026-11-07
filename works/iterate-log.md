@@ -10,6 +10,7 @@ tags:
 summary: "日々の学びと成長を記録・公開するためのポートフォリオサイト。Flask + Markdown で構築し、Vercel にデプロイ。"
 thumbnail_svg: "book.svg"
 order: 3
+cover: "iterate-log-cover.jpg"
 ---
 
 ## 概要

@@ -3,7 +3,6 @@
 {% block title %}Iterate.log — MY HERO{% endblock %}
 
 {% block head_extra %}
-<meta name="description" content="{{ tagline }}" />
 <style>
   /* ── Hero ────────────────────────────────────────────── */
   /* 本文は 720px の枠に入っているが、ヒーローだけ画面幅いっぱいに広げる。
@@ -31,6 +30,79 @@
       var(--color-bg-soft);
   }
 
+  /* ── 背景のスライドショー ───────────────────────────── */
+  .hero-slides,
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 1.2s ease, transform 8s linear;
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    transform: scale(1); /* ゆっくり寄りが戻る（ケンバーンズ） */
+  }
+
+  /* 写真の上に暗い膜をかけ、白文字を読めるようにする */
+  .hero-scrim {
+    background:
+      linear-gradient(to right, rgba(8, 11, 16, 0.92) 0%, rgba(8, 11, 16, 0.78) 45%, rgba(8, 11, 16, 0.55) 100%),
+      linear-gradient(to top, rgba(8, 11, 16, 0.85) 0%, transparent 45%);
+  }
+
+  /* スライドがあるときは、ヒーロー内の文字を白で組む */
+  .home-hero:has(.hero-slides) {
+    background: #0B0E13;
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .home-hero:has(.hero-slides) .home-hero__headline {
+    color: #FFFFFF;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .home-hero:has(.hero-slides) .home-hero__eyebrow,
+  .home-hero:has(.hero-slides) .home-hero__tagline {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .home-hero:has(.hero-slides) .home-social-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    backdrop-filter: blur(6px);
+  }
+
+  .home-hero:has(.hero-slides) .home-social-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* 画面が狭いと文字が全幅に広がるので、横方向ではなく全面に濃い膜をかける */
+  @media (max-width: 640px) {
+    .hero-scrim {
+      background: linear-gradient(to bottom, rgba(8, 11, 16, 0.88) 0%, rgba(8, 11, 16, 0.93) 100%);
+    }
+  }
+
+  /* 動きを減らす設定のときは、1枚目を出したまま止める */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+      transition: none;
+      transform: none;
+    }
+  }
+
   /* 背景のうっすらした格子は、ヒーローの中でも続ける */
   .home-hero::before {
     content: '';
@@ -43,8 +115,14 @@
     pointer-events: none;
   }
 
-  .home-hero > * {
-    position: relative; /* 格子より前に出す */
+  .home-hero > *:not(.hero-slides):not(.hero-scrim) {
+    position: relative; /* 格子・写真より前に出す */
+    z-index: 1;
+  }
+
+  /* 写真を敷くときは格子は邪魔なので消す */
+  .home-hero:has(.hero-slides)::before {
+    display: none;
   }
 
   .home-hero__eyebrow {
@@ -423,9 +501,62 @@
 </style>
 {% endblock %}
 
+{% block scripts %}
+<script>
+// ヒーロー背景のスライドショー（6秒ごとに切り替え）
+(function () {
+  var container = document.getElementById('hero-slides');
+  if (!container) return;
+
+  var slides = Array.prototype.slice.call(container.querySelectorAll('.hero-slide'));
+  if (slides.length < 2) return;
+
+  // 「動きを減らす」設定のときは1枚目のまま止める
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var index = 0;
+  var timer = null;
+
+  function show(next) {
+    slides[index].classList.remove('is-active');
+    index = next;
+    slides[index].classList.add('is-active');
+  }
+
+  function start() {
+    if (timer) return;
+    timer = setInterval(function () { show((index + 1) % slides.length); }, 6000);
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  // 別のタブを見ている間は止めておく
+  document.addEventListener('visibilitychange', function () {
+    document.hidden ? stop() : start();
+  });
+
+  start();
+})();
+</script>
+{% endblock %}
+
 {% block content %}
 <!-- Hero：何をする人かを最初に出す -->
 <section class="home-hero" id="home-hero">
+  {% if hero_slides %}
+  {# 背景のスライドショー。1枚目だけ先に読み込み、残りは後から #}
+  <div class="hero-slides" id="hero-slides" aria-hidden="true">
+    {% for slide in hero_slides %}
+    <div class="hero-slide{% if loop.first %} is-active{% endif %}"
+         style="background-image: url('/static/img/{{ slide }}')"></div>
+    {% endfor %}
+  </div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  {% endif %}
+
   <p class="home-hero__eyebrow">MY HERO — ITERATE.LOG</p>
   <h1 class="home-hero__headline">
     <span class="home-hero__line">作って、描いて、</span>
